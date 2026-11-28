@@ -59,6 +59,7 @@ p { margin: 0; }
 .tab[aria-selected="true"] { background: var(--panel); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
 
 section[role="tabpanel"] { display: flex; flex-direction: column; gap: 16px; }
+section[role="tabpanel"][hidden] { display: none; }
 .card { background: var(--panel); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
