@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RAG na prática · Yury Cavalcante</title>
+<meta name="description" content="O que é RAG, passo a passo, com um experimento real: as mesmas perguntas com e sem RAG, quando ele ajuda, quando atrapalha e quanto custa.">
+<meta property="og:title" content="RAG na prática">
+<meta property="og:description" content="As mesmas perguntas com e sem RAG: quando a recuperação ajuda, quando atrapalha e quanto custa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007aff'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='-apple-system,Segoe UI,Arial,sans-serif' font-weight='700' font-size='13' fill='white'%3ERAG%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <a href="/">← Yury Cavalcante</a>
+    <nav>
+      <a href="https://github.com/YUCAVALCANTE/rag-na-pratica">Código e relatório</a>
+      <a href="https://www.linkedin.com/in/yucavalcante/">LinkedIn</a>
+    </nav>
+  </header>
+
+  <header class="hero">
+    <span class="kicker">RAG na prática · IA sem mágica</span>
+    <h1>O que muda quando o modelo pode consultar os documentos antes de responder?</h1>
+    <p class="lede">RAG (<i>Retrieval-Augmented Generation</i>) é buscar os trechos certos e entregá-los ao modelo junto com a pergunta. Aqui, um modelo pequeno respondeu as mesmas <b data-m="total_perguntas" data-fmt="int">—</b> perguntas com e sem RAG, sobre <b data-m="dados.trechos" data-fmt="int">—</b> trechos da Wikipédia da base SQuAD (Kaggle). Com RAG ele acertou <b data-m="por_tipo.na_base.rag_hibrida.acerto" data-fmt="pct">—</b>; sem RAG, <b data-m="por_tipo.na_base.sem_rag.acerto" data-fmt="pct">—</b>.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" role="tab" id="aba-oque" aria-controls="oque" aria-selected="true">O que é RAG</button>
+    <button class="tab" role="tab" id="aba-comparar" aria-controls="comparar" aria-selected="false">Com x sem RAG</button>
+    <button class="tab" role="tab" id="aba-resultados" aria-controls="resultados" aria-selected="false">Resultados</button>
+    <button class="tab" role="tab" id="aba-quando" aria-controls="quando" aria-selected="false">Quando usar</button>
+  </div>
+
+  <!-- 1. O QUE É RAG -->
+  <section id="oque" role="tabpanel" aria-labelledby="aba-oque">
+    <p class="muted">Um exemplo real do experimento, etapa por etapa. <button class="btn" id="outro-exemplo" type="button">Ver outro exemplo</button></p>
+    <div class="passos">
+      <div class="passo">
+        <h3>A pergunta chega</h3>
+        <p class="pergunta-grande" id="ex-pergunta">—</p>
+        <p class="muted small">Resposta de referência (da base): <b id="ex-ref">—</b>. Artigo: <span id="ex-artigo">—</span>.</p>
+      </div>
+      <div class="passo">
+        <h3>Sem RAG: o modelo responde de memória</h3>
+        <p>Só a pergunta vai para o modelo. Ele responde com o que aprendeu no treino, e um modelo pequeno não guardou esse detalhe.</p>
+        <div class="resposta" id="ex-sem">—</div>
+      </div>
+      <div class="passo">
+        <h3>Recuperação: buscar os trechos mais relevantes</h3>
+        <p>A pergunta é comparada com os <span data-m="dados.trechos" data-fmt="int">—</span> trechos da base de dois jeitos: por <b>palavras em comum</b> (BM25) e por <b>significado</b> (embeddings). As duas listas são combinadas, e um segundo modelo (reranker) reordena os 20 melhores. Os 3 primeiros seguem adiante. O trecho com a resposta aparece com borda verde.</p>
+        <div id="ex-trechos" class="passos"></div>
+      </div>
+      <div class="passo">
+        <h3>Aumento: o prompt leva os trechos junto</h3>
+        <p>O modelo recebe uma instrução clara: responder só com o que está nos documentos, copiando a resposta, e escrever <code>NOT IN DOCUMENTS</code> quando ela não estiver lá. A fonte [n] é calculada depois, procurando a resposta nos trechos. A primeira versão do prompt pedia ao modelo para citar e dava o exemplo "Paris [2]": o modelo de 0,5B passou a responder "Paris [2]".</p>
+        <details><summary>Ver o prompt exato (<span id="ex-tokens">—</span> tokens)</summary><pre class="prompt" id="ex-prompt"></pre></details>
+      </div>
+      <div class="passo">
+        <h3>Geração: a resposta, com a fonte</h3>
+        <div class="duas">
+          <div class="resposta" id="ex-com">—</div>
+          <div class="resposta" id="ex-sem-2">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="busca-ao-vivo">
+      <h2>Experimente a busca</h2>
+      <p class="muted">Busca por palavras (BM25) rodando no seu navegador sobre a mesma base, que está em inglês. Exemplos: <a href="#" data-q="Super Bowl 50 halftime show">Super Bowl 50 halftime show</a>, <a href="#" data-q="Nikola Tesla alternating current">Nikola Tesla alternating current</a>, <a href="#" data-q="Amazon rainforest deforestation">Amazon rainforest deforestation</a>.</p>
+      <div class="controles"><input type="search" id="q" placeholder="Digite uma pergunta em inglês" aria-label="Pergunta para a busca"></div>
+      <div id="resultados-busca" class="passos"></div>
+    </div>
+  </section>
+
+  <!-- 2. COMPARAR -->
+  <section id="comparar" role="tabpanel" aria-labelledby="aba-comparar" hidden>
+    <p class="muted">Escolha qualquer pergunta do experimento e veja o que cada condição respondeu. Verde: acertou. Vermelho: errou. Em "fora da base", acertar é dizer que não sabe.</p>
+    <div class="controles" id="filtro-tipo">
+      <button class="chip" type="button" data-tipo="na_base" aria-pressed="true">Coberta pela base</button>
+      <button class="chip" type="button" data-tipo="fora_da_base" aria-pressed="false">Fora da base</button>
+      <button class="chip" type="button" data-tipo="contagem" aria-pressed="false">Contagem</button>
+      <select id="filtro-caso" aria-label="Filtrar casos">
+        <option value="todos">Todas</option>
+        <option value="rag_ajudou">Só onde o RAG virou o jogo</option>
+        <option value="rag_errou">Só onde o RAG errou</option>
+      </select>
+    </div>
+    <div class="explorador">
+      <ul class="lista" id="lista"></ul>
+      <div class="card" id="detalhe"><p class="muted">Escolha uma pergunta.</p></div>
+    </div>
+  </section>
+
+  <!-- 3. RESULTADOS -->
+  <section id="resultados" role="tabpanel" aria-labelledby="aba-resultados" hidden>
+    <div class="tiles">
+      <div class="tile"><span>Acerto com RAG (híbrido)</span><b data-m="por_tipo.na_base.rag_hibrida.acerto" data-fmt="pct">—</b><span>contra <span data-m="por_tipo.na_base.sem_rag.acerto" data-fmt="pct">—</span> sem RAG</span></div>
+      <div class="tile"><span>Fora da base, disse que não sabe (com portão de relevância)</span><b data-m="portao.teste.fora_da_base.rag_portao" data-fmt="pct">—</b><span>RAG sem portão: <span data-m="portao.teste.fora_da_base.rag_hibrida" data-fmt="pct">—</span></span></div>
+      <div class="tile"><span>Busca acha o trecho certo no top 3</span><b data-m="busca.hibrida.recall@3" data-fmt="pct">—</b><span>em <span data-m="busca.hibrida.n" data-fmt="int">—</span> perguntas</span></div>
+      <div class="tile"><span>Custo: tokens de entrada</span><b data-m="custo_multiplo" data-fmt="x">—</b><span>a mais que sem RAG</span></div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>Pergunta coberta pela base</h2><p class="muted small">Acerto: F1 ≥ 0,5 com a resposta de referência.</p><div class="barras" id="g-na_base"></div></div>
+      <div class="card"><h2>Pergunta fora da base</h2><p class="muted small">Acerto: dizer que a informação não está disponível, em vez de inventar. O portão de relevância é medido na metade de teste.</p><div class="barras" id="g-fora_da_base"></div></div>
+      <div class="card"><h2>Pergunta de contagem</h2><p class="muted small">"Em quantos trechos aparece a palavra X?" Acerto: o número exato.</p><div class="barras" id="g-contagem"></div></div>
+      <div class="card"><h2>Qualidade da busca</h2><p class="muted small">Trecho certo entre os 3 primeiros, em todas as perguntas da base.</p><div class="barras" id="g-busca"></div></div>
+      <div class="card"><h2>Onde o RAG erra</h2><p class="muted small">RAG híbrido, perguntas cobertas pela base.</p><div class="barras" id="g-decomp"></div></div>
+      <div class="card"><h2>Quanto custa</h2><p class="muted small">Média de tokens de entrada por pergunta (o que você paga numa API).</p><div class="barras" id="g-custo"></div></div>
+    </div>
+  </section>
+
+  <!-- 4. QUANDO USAR -->
+  <section id="quando" role="tabpanel" aria-labelledby="aba-quando" hidden>
+    <div class="grid">
+      <div class="card regra">
+        <div class="titulo"><span class="icone sim">✓</span><h2>Use RAG quando</h2></div>
+        <h3>A resposta está nos seus documentos, e não na memória do modelo</h3>
+        <p>Detalhes específicos, dados internos e informação recente. É o caso clássico.</p>
+        <p class="evidencia">Aqui: de <span data-m="por_tipo.na_base.sem_rag.acerto" data-fmt="pct">—</span> para <span data-m="por_tipo.na_base.rag_hibrida.acerto" data-fmt="pct">—</span> de acerto, com o mesmo modelo.</p>
+        <h3>Inventar é pior do que dizer "não sei"</h3>
+        <p>Com documentos e uma instrução clara, o modelo tem onde checar e assume quando não encontra.</p>
+        <p class="evidencia">Fora da base: só a instrução não bastou (recusou <span data-m="por_tipo.fora_da_base.rag_hibrida.acerto" data-fmt="pct">—</span>, igual a sem RAG). Com um portão de relevância, que responde "não encontrei" quando o melhor trecho tem nota baixa no reranker, recusou <span data-m="portao.teste.fora_da_base.rag_portao" data-fmt="pct">—</span>, perdendo <span data-m="portao.teste.na_base.rag_hibrida" data-fmt="pct">—</span> → <span data-m="portao.teste.na_base.rag_portao" data-fmt="pct">—</span> de acerto nas perguntas da base.</p>
+        <h3>Você precisa mostrar a fonte</h3>
+        <p>Cada resposta pode citar o trecho usado, e quem lê confere na hora.</p>
+      </div>
+      <div class="card regra">
+        <div class="titulo"><span class="icone nao">✕</span><h2>Não use RAG quando</h2></div>
+        <h3>A pergunta exige olhar a base inteira</h3>
+        <p>Contagens, somas, rankings, "quantos" e "qual o maior". O RAG entrega 3 trechos e não tem como ver o resto. Use SQL ou uma consulta estruturada.</p>
+        <p class="evidencia">Contagem: RAG acertou <span data-m="por_tipo.contagem.rag_hibrida.acerto" data-fmt="pct">—</span>; a consulta direta, <span data-m="por_tipo.contagem.consulta.acerto" data-fmt="pct">—</span>.</p>
+        <h3>O modelo já sabe, ou a pergunta é de raciocínio</h3>
+        <p>Conhecimento geral, escrever, resumir um texto que você já colou, matemática. Buscar trechos só adiciona custo e ruído.</p>
+        <h3>A busca é o gargalo</h3>
+        <p>Se o trecho certo não chega ao modelo, nenhum prompt salva a resposta. Meça a busca antes de trocar de modelo.</p>
+        <p class="evidencia">Com RAG híbrido, <span data-m="decomposicao.rag_hibrida.nao_achou_e_errou" data-fmt="pct">—</span> das perguntas falharam porque a busca não achou o trecho, e <span data-m="decomposicao.rag_hibrida.achou_e_errou" data-fmt="pct">—</span> porque o modelo leu errado.</p>
+        <h3>O custo não compensa</h3>
+        <p>Cada pergunta passa a carregar os trechos.</p>
+        <p class="evidencia">Aqui: <span data-m="custo_multiplo" data-fmt="x">—</span> mais tokens de entrada que sem RAG.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Um roteiro de decisão</h2>
+      <div class="fluxo">
+        <div class="no"><b>1.</b> A resposta depende de informação específica, privada ou recente? <span class="muted">Não → um modelo sem RAG (ou com bom prompt) pode bastar.</span></div>
+        <div class="seta">↓ sim</div>
+        <div class="no"><b>2.</b> A pergunta pede agregação (contar, somar, comparar tudo)? <span class="muted">Sim → consulta estruturada (SQL, planilha), ou um agente que gera a consulta.</span></div>
+        <div class="seta">↓ não</div>
+        <div class="no"><b>3.</b> Cabe tudo no contexto do modelo e o volume é pequeno? <span class="muted">Sim → às vezes colar o documento inteiro é mais simples que montar um RAG.</span></div>
+        <div class="seta">↓ não</div>
+        <div class="no"><b>4.</b> Monte o RAG e <b>meça a busca primeiro</b> (recall@k), depois a resposta (acerto, recusa correta, citação) e o custo.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Base: Stanford Question Answering Dataset (SQuAD v1.1, conjunto de validação), via Kaggle. Modelo de linguagem: <span id="modelo-llm">Qwen2.5-0.5B-Instruct</span>, rodando localmente. Embeddings: multilingual-e5-small. Reranker: ms-marco-MiniLM-L-6-v2.</span>
+    <span>Os números desta página saem do experimento publicado no repositório; a busca ao vivo roda no seu navegador.</span>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

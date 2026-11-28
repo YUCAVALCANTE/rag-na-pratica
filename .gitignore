@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# gerados pelo experimento (reprodutíveis)
+dados/cache/
+dados/trechos.json
+dados/perguntas.json
+reports/respostas_prompt_v1.jsonl

@@ -1,0 +1,220 @@
+{
+  "por_tipo": {
+    "contagem": {
+      "consulta": {
+        "acerto": 1.0,
+        "recusou": 0.0,
+        "f1": null,
+        "n": 16
+      },
+      "rag_bm25": {
+        "acerto": 0.0,
+        "recusou": 0.0,
+        "f1": null,
+        "n": 16
+      },
+      "rag_densa": {
+        "acerto": 0.0,
+        "recusou": 0.0625,
+        "f1": null,
+        "n": 16
+      },
+      "rag_hibrida": {
+        "acerto": 0.0,
+        "recusou": 0.0625,
+        "f1": null,
+        "n": 16
+      },
+      "rag_portao": {
+        "acerto": 0.0,
+        "recusou": 1.0,
+        "f1": null,
+        "n": 10
+      },
+      "sem_rag": {
+        "acerto": 0.0625,
+        "recusou": 0.875,
+        "f1": null,
+        "n": 16
+      }
+    },
+    "fora_da_base": {
+      "rag_bm25": {
+        "acerto": 0.2,
+        "recusou": 0.2,
+        "f1": null,
+        "n": 60
+      },
+      "rag_densa": {
+        "acerto": 0.2,
+        "recusou": 0.2,
+        "f1": null,
+        "n": 60
+      },
+      "rag_hibrida": {
+        "acerto": 0.1,
+        "recusou": 0.1,
+        "f1": null,
+        "n": 60
+      },
+      "rag_portao": {
+        "acerto": 0.92,
+        "recusou": 0.92,
+        "f1": null,
+        "n": 25
+      },
+      "sem_rag": {
+        "acerto": 0.1,
+        "recusou": 0.1,
+        "f1": null,
+        "n": 60
+      }
+    },
+    "na_base": {
+      "oraculo": {
+        "acerto": 0.74,
+        "recusou": 0.0,
+        "f1": 0.7240718246321961,
+        "n": 100
+      },
+      "rag_bm25": {
+        "acerto": 0.59,
+        "recusou": 0.04,
+        "f1": 0.5850072150072149,
+        "n": 100
+      },
+      "rag_densa": {
+        "acerto": 0.57,
+        "recusou": 0.04,
+        "f1": 0.5586788124156545,
+        "n": 100
+      },
+      "rag_hibrida": {
+        "acerto": 0.58,
+        "recusou": 0.04,
+        "f1": 0.595659821903243,
+        "n": 100
+      },
+      "rag_portao": {
+        "acerto": 0.5178571428571429,
+        "recusou": 0.14285714285714285,
+        "f1": 0.5335092330393082,
+        "n": 56
+      },
+      "sem_rag": {
+        "acerto": 0.07,
+        "recusou": 0.09,
+        "f1": 0.07467532587040054,
+        "n": 100
+      }
+    }
+  },
+  "custo": {
+    "oraculo": {
+      "tokens_entrada": 218.73,
+      "segundos": 0.9920953300002293
+    },
+    "rag_bm25": {
+      "tokens_entrada": 554.5625,
+      "segundos": 1.4325237676136815
+    },
+    "rag_densa": {
+      "tokens_entrada": 647.75,
+      "segundos": 1.9980391806817683
+    },
+    "rag_hibrida": {
+      "tokens_entrada": 609.9772727272727,
+      "segundos": 1.795795226704947
+    },
+    "sem_rag": {
+      "tokens_entrada": 55.67045454545455,
+      "segundos": 1.3211019028407547
+    }
+  },
+  "decomposicao": {
+    "rag_bm25": {
+      "achou_e_acertou": 0.58,
+      "achou_e_errou": 0.29,
+      "nao_achou_e_acertou": 0.01,
+      "nao_achou_e_errou": 0.12
+    },
+    "rag_densa": {
+      "achou_e_acertou": 0.56,
+      "achou_e_errou": 0.32,
+      "nao_achou_e_acertou": 0.01,
+      "nao_achou_e_errou": 0.11
+    },
+    "rag_hibrida": {
+      "achou_e_acertou": 0.58,
+      "achou_e_errou": 0.37,
+      "nao_achou_e_acertou": 0.0,
+      "nao_achou_e_errou": 0.05
+    }
+  },
+  "busca": {
+    "bm25": {
+      "recall@1": 0.7705783267827063,
+      "recall@3": 0.8960134755755194,
+      "recall@5": 0.9235261089275688,
+      "recall@10": 0.9530600786075238,
+      "recall@20": 0.9683323975294779,
+      "rr": 0.8388880448179672,
+      "n": 8905
+    },
+    "densa": {
+      "recall@1": 0.7313868613138687,
+      "recall@3": 0.8888265019651881,
+      "recall@5": 0.9308253790005615,
+      "recall@10": 0.9619314991577765,
+      "recall@20": 0.9824817518248176,
+      "rr": 0.8182830810307851,
+      "n": 8905
+    },
+    "hibrida": {
+      "recall@1": 0.7946097697922515,
+      "recall@3": 0.9258843346434588,
+      "recall@5": 0.9548568220101067,
+      "recall@10": 0.9807973048848961,
+      "recall@20": 0.9921392476137002,
+      "rr": 0.864953100669712,
+      "n": 8905
+    }
+  },
+  "portao": {
+    "limiar": -1.2325029969215393,
+    "teste": {
+      "na_base": {
+        "n": 56,
+        "rag_hibrida": 0.5535714285714286,
+        "rag_portao": 0.5178571428571429
+      },
+      "fora_da_base": {
+        "n": 25,
+        "rag_hibrida": 0.12,
+        "rag_portao": 0.92
+      },
+      "contagem": {
+        "n": 10,
+        "rag_hibrida": 0.0,
+        "rag_portao": 0.0
+      }
+    },
+    "ajuste": {
+      "na_base": {
+        "n": 44,
+        "rag_hibrida": 0.6136363636363636,
+        "rag_portao": 0.5454545454545454
+      },
+      "fora_da_base": {
+        "n": 35,
+        "rag_hibrida": 0.08571428571428572,
+        "rag_portao": 1.0
+      },
+      "contagem": {
+        "n": 6,
+        "rag_hibrida": 0.0,
+        "rag_portao": 0.0
+      }
+    }
+  }
+}

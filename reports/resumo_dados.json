@@ -1,0 +1,21 @@
+{
+  "artigos_total": 48,
+  "artigos_na_base": 40,
+  "artigos_fora": [
+    "Victoria (Australia)",
+    "Huguenot",
+    "Geology",
+    "Victoria and Albert Museum",
+    "American Broadcasting Company",
+    "Construction",
+    "Private school",
+    "Chloroplast"
+  ],
+  "trechos": 1705,
+  "perguntas_disponiveis_na_base": 8905,
+  "perguntas_usadas": {
+    "na_base": 100,
+    "fora_da_base": 60,
+    "contagem": 16
+  }
+}
