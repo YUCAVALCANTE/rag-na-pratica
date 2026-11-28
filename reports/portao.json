@@ -1,0 +1,37 @@
+{
+  "limiar": -1.2325029969215393,
+  "teste": {
+    "na_base": {
+      "n": 56,
+      "rag_hibrida": 0.5535714285714286,
+      "rag_portao": 0.5178571428571429
+    },
+    "fora_da_base": {
+      "n": 25,
+      "rag_hibrida": 0.12,
+      "rag_portao": 0.92
+    },
+    "contagem": {
+      "n": 10,
+      "rag_hibrida": 0.0,
+      "rag_portao": 0.0
+    }
+  },
+  "ajuste": {
+    "na_base": {
+      "n": 44,
+      "rag_hibrida": 0.6136363636363636,
+      "rag_portao": 0.5454545454545454
+    },
+    "fora_da_base": {
+      "n": 35,
+      "rag_hibrida": 0.08571428571428572,
+      "rag_portao": 1.0
+    },
+    "contagem": {
+      "n": 6,
+      "rag_hibrida": 0.0,
+      "rag_portao": 0.0
+    }
+  }
+}

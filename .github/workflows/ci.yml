@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests
+      - name: Testes
+        run: pytest -q
+      - name: Demo — sintaxe e dados
+        run: |
+          node --check docs/app.js
+          python -c "import json; [json.load(open(f'docs/dados/{n}.json', encoding='utf-8')) for n in ('metricas','exemplos','trechos')]; print('dados ok')"

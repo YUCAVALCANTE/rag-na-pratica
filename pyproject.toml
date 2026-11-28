@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ragpratica"
+version = "0.1.0"
+description = "RAG na prática: quando a recuperação ajuda, quando atrapalha e quanto custa"
+authors = [{ name = "Yury Cavalcante" }]
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["numpy>=1.26", "rank-bm25>=0.2.2"]
+
+[project.optional-dependencies]
+experimento = [
+    "kagglehub>=0.3",
+    "torch>=2.2",
+    "transformers>=4.45,<5",
+    "sentence-transformers>=3",
+    "accelerate>=0.30",
+    "pandas>=2.0",
+    "matplotlib>=3.8",
+]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 130
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E402", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/gerar_readme.py" = ["E501"]  # o template do README é texto corrido em Markdown
