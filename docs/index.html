@@ -7,8 +7,23 @@
 <meta name="description" content="O que é RAG, passo a passo, com um experimento real: as mesmas perguntas com e sem RAG, quando ele ajuda, quando atrapalha e quanto custa.">
 <meta property="og:title" content="RAG na prática">
 <meta property="og:description" content="As mesmas perguntas com e sem RAG: quando a recuperação ajuda, quando atrapalha e quanto custa.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007aff'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='-apple-system,Segoe UI,Arial,sans-serif' font-weight='700' font-size='13' fill='white'%3ERAG%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23cf2a15'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='-apple-system,Segoe UI,Arial,sans-serif' font-weight='700' font-size='13' fill='white'%3ERAG%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="estilo.css?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="tema-editorial">
+  /* Estética editorial de yucavalcante.com: papel, tinta e um único vermelho */
+  :root, :root:not([data-theme="light"]) { color-scheme: light; --bg: #f1ede4; --panel: #f7f4ed; --fill: #e6e0d2; --ink: #151515; --ink-2: #2f2e2a; --muted: #66635c; --line: #d6cfbf; --accent: #cf2a15; --accent-tint: rgba(207,42,21,.12); --badge: #e6e0d2; --focus-ring: 0 0 0 4px rgba(207,42,21,.28); --system: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; --display: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; --ok: #5f7f72; --bad: #cf2a15; --warn: #b07d12; --c-sem: #66635c; --c-bm25: #5f7f72; --c-densa: #b07d12; --c-hibrida: #cf2a15; --c-portao: #6b4a3a; --c-oraculo: #151515; --c-consulta: #b07d12; }
+  @media (prefers-color-scheme: dark) { :root, :root:not([data-theme="light"]) { color-scheme: dark; --bg: #161513; --panel: #201f1b; --fill: #2a2924; --ink: #f1ede4; --ink-2: #dcd7cc; --muted: #a39e93; --line: #3a3833; --accent: #e0432a; --accent-tint: rgba(224,67,42,.2); --badge: #2a2924; --focus-ring: 0 0 0 4px rgba(224,67,42,.4); --system: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; --display: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; --ok: #8fb3a4; --bad: #e0432a; --warn: #e3a21a; --c-sem: #a39e93; --c-bm25: #8fb3a4; --c-densa: #e3a21a; --c-hibrida: #e0432a; --c-portao: #b89a84; --c-oraculo: #f1ede4; --c-consulta: #e3a21a; } }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #161513; --panel: #201f1b; --fill: #2a2924; --ink: #f1ede4; --ink-2: #dcd7cc; --muted: #a39e93; --line: #3a3833; --accent: #e0432a; --accent-tint: rgba(224,67,42,.2); --badge: #2a2924; --focus-ring: 0 0 0 4px rgba(224,67,42,.4); --system: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; --display: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; --ok: #8fb3a4; --bad: #e0432a; --warn: #e3a21a; --c-sem: #a39e93; --c-bm25: #8fb3a4; --c-densa: #e3a21a; --c-hibrida: #e0432a; --c-portao: #b89a84; --c-oraculo: #f1ede4; --c-consulta: #e3a21a; }
+
+  body { font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+  h1, h2 { letter-spacing: -.03em; font-weight: 700; }
+  ::selection { background: rgba(207, 42, 21, .22); }
+  .btn { border-radius: 999px !important; }
+  .btn.primary { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+</style>
 </head>
 <body>
 <div class="wrap">
